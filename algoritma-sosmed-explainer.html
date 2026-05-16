@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cara Kerja Algoritma Media Sosial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0eff8;
+    --muted: #7a798a;
+    --dim: #3a3a50;
+    --blue: #4f8ef7;
+    --blue-dim: rgba(79,142,247,0.12);
+    --blue-border: rgba(79,142,247,0.3);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.1);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --red: #f25c54;
+    --red-dim: rgba(242,92,84,0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(79,142,247,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--blue); background: var(--blue-dim);
+    border: 0.5px solid var(--blue-border);
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800; line-height: 1.1;
+    background: linear-gradient(135deg, #f0eff8 0%, #7a798a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+  .hero p {
+    font-size: 15px; color: var(--muted); max-width: 520px;
+    margin: 0 auto 2.5rem; line-height: 1.7;
+  }
+
+  /* PLATFORM SWITCHER */
+  .platform-switcher {
+    display: flex; gap: 8px; justify-content: center; margin-bottom: 3rem;
+  }
+  .pswitch {
+    padding: 10px 24px; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 0.5px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+    transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .pswitch:hover { color: var(--text); border-color: var(--border2); }
+  .pswitch.active {
+    background: var(--blue); color: #fff;
+    border-color: var(--blue); box-shadow: 0 0 20px rgba(79,142,247,0.3);
+  }
+  .pswitch.active.x-active {
+    background: var(--text); color: #000; border-color: var(--text);
+    box-shadow: 0 0 20px rgba(240,239,248,0.2);
+  }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 5rem; }
+
+  /* PROGRESS */
+  .progress-nav {
+    display: flex; align-items: center; gap: 0;
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: 14px; padding: 6px; margin-bottom: 2rem;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .progress-nav::-webkit-scrollbar { display: none; }
+  .pnav-btn {
+    flex: 1; min-width: 80px;
+    padding: 8px 10px; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    font-weight: 500; cursor: pointer;
+    background: transparent; color: var(--muted);
+    border: none; transition: all 0.2s; text-align: center;
+    white-space: nowrap;
+  }
+  .pnav-btn:hover { color: var(--text); }
+  .pnav-btn.active {
+    background: var(--bg3); color: var(--text);
+    box-shadow: 0 0 0 0.5px var(--border2);
+  }
+  .pnav-btn.done { color: var(--green); }
+
+  /* PANELS */
+  .step-panel { display: none; animation: fadeUp 0.3s ease; }
+  .step-panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-header { margin-bottom: 1.5rem; }
+  .step-label {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 6px;
+  }
+  .step-label.x-label { color: var(--text); }
+  .step-title {
+    font-family: 'Syne', sans-serif; font-size: 22px;
+    font-weight: 700; color: var(--text); margin-bottom: 8px;
+  }
+  .step-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* VIZ BOX */
+  .viz-box {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: 14px; padding: 1.5rem; margin: 1.25rem 0;
+  }
+  .viz-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+  }
+
+  /* CARDS GRID */
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .card-grid { grid-template-columns: 1fr; } }
+  .info-card {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+  .info-card:hover { border-color: var(--border2); }
+  .card-icon { font-size: 22px; margin-bottom: 6px; }
+  .card-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .card-sub  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .card-hl   { border-color: var(--blue-border); }
+
+  /* PIPELINE */
+  .pipe-step { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pipe-box {
+    background: var(--bg3); border: 0.5px solid var(--border2);
+    border-radius: 8px; padding: 8px 16px;
+    font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap;
+  }
+  .pipe-box.p-blue  { border-color: var(--blue-border); color: var(--blue); background: var(--blue-dim); }
+  .pipe-box.p-green { border-color: rgba(62,207,142,0.3); color: var(--green); background: var(--green-dim); }
+  .pipe-box.p-amber { border-color: rgba(245,166,35,0.3); color: var(--amber); background: var(--amber-dim); }
+  .pipe-arrow { color: var(--dim); font-size: 16px; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500; margin-left: 6px;
+  }
+  .badge-gray  { background: var(--bg); color: var(--muted); border: 0.5px solid var(--border2); }
+  .badge-blue  { background: var(--blue-dim); color: var(--blue); }
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); }
+  .pipe-note   { font-size: 12px; color: var(--muted); margin-top: 2px; margin-bottom: 10px; }
+
+  /* SIGNALS */
+  .signal-list { display: flex; flex-direction: column; gap: 8px; }
+  .signal-row {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sig-name { font-size: 13px; font-weight: 500; flex: 1; color: var(--text); }
+  .sig-bar-bg { flex: 1.5; background: var(--bg); border-radius: 4px; height: 8px; overflow: hidden; }
+  .sig-bar { height: 8px; border-radius: 4px; transition: width 0.8s ease; }
+  .sig-tag { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* SCORES */
+  .score-list { display: flex; flex-direction: column; gap: 8px; }
+  .score-row {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    transition: border-color 0.3s;
+  }
+  .score-row.top { border-color: var(--blue-border); }
+  .score-rank { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue); min-width: 28px; }
+  .score-info { flex: 1; }
+  .score-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .score-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .score-bar-bg { flex: 1.5; background: var(--bg); border-radius: 4px; height: 10px; overflow: hidden; }
+  .score-bar { height: 10px; border-radius: 4px; background: var(--blue); transition: width 0.9s ease; }
+  .score-num { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--muted); min-width: 36px; text-align: right; }
+
+  /* TABS */
+  .tab-row { display: flex; gap: 6px; margin-bottom: 1rem; }
+  .ftab {
+    padding: 7px 18px; border-radius: 8px; font-size: 13px;
+    cursor: pointer; border: 0.5px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+    font-weight: 500; transition: all 0.2s;
+  }
+  .ftab:hover { color: var(--text); }
+  .ftab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .ftab.active.x-tab { background: var(--text); color: #000; border-color: var(--text); }
+
+  /* TWEETS */
+  .tweet-list { display: flex; flex-direction: column; gap: 8px; }
+  .tweet-card {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    opacity: 0; transform: translateY(8px);
+    transition: all 0.35s ease;
+  }
+  .tweet-card.shown { opacity: 1; transform: none; }
+  .tweet-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .tweet-handle { font-size: 12px; color: var(--muted); }
+  .tweet-tag-pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 20px;
+    background: var(--blue-dim); color: var(--blue); font-weight: 500;
+  }
+  .tweet-text { font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 8px; }
+  .tweet-stats { font-size: 12px; color: var(--dim); }
+
+  /* OPEN GRID */
+  .open-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .open-grid { grid-template-columns: 1fr; } }
+  .open-card {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .open-badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500; margin-bottom: 6px;
+  }
+  .ob-pos { background: var(--green-dim); color: var(--green); }
+  .ob-neg { background: var(--red-dim); color: var(--red); }
+  .ob-neu { background: var(--bg); color: var(--muted); border: 0.5px solid var(--border2); }
+  .open-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .open-desc  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* CONTENT POOL */
+  .pool-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pool-card {
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 8px; padding: 8px 14px;
+  }
+  .pool-type { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .pool-name { font-size: 13px; font-weight: 500; color: var(--text); }
+
+  /* PERSONA TABS */
+  .persona-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .ptab {
+    padding: 6px 14px; border-radius: 8px; font-size: 12px;
+    cursor: pointer; border: 0.5px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+    transition: all 0.2s; font-weight: 500;
+  }
+  .ptab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .persona-list { display: flex; flex-direction: column; gap: 8px; }
+  .persona-card {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg3); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+  }
+  .persona-emoji { font-size: 20px; }
+  .persona-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .persona-why   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* INSIGHT BOX */
+  .insight {
+    background: var(--blue-dim); border: 0.5px solid var(--blue-border);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: #8ab8fb; line-height: 1.6; margin-bottom: 1rem;
+  }
+  .insight.x-insight {
+    background: rgba(240,239,248,0.05); border-color: rgba(240,239,248,0.12);
+    color: #c0bfcc;
+  }
+
+  /* NAV */
+  .nav-row {
+    display: flex; gap: 8px; justify-content: space-between; margin-top: 1.5rem;
+  }
+  .nav-btn {
+    padding: 10px 22px; border-radius: 10px; font-size: 14px;
+    cursor: pointer; border: 0.5px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { color: var(--text); border-color: var(--border2); }
+  .nav-btn.primary {
+    background: var(--blue); color: #fff; border-color: var(--blue);
+  }
+  .nav-btn.primary:hover { opacity: 0.9; }
+  .nav-btn.x-primary {
+    background: var(--text); color: #000; border-color: var(--text);
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 2rem 1rem 3rem;
+    font-size: 12px; color: var(--dim); border-top: 0.5px solid var(--border);
+    margin-top: 2rem;
+  }
+  .footer a { color: var(--muted); text-decoration: none; }
+
+  /* PLATFORM SECTIONS */
+  .platform-section { display: none; }
+  .platform-section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Interaktif · Edukasi · Algoritma</div>
+  <h1>Cara Kerja Algoritma<br>Media Sosial</h1>
+  <p>Pelajari step-by-step bagaimana TikTok/Instagram dan X menentukan konten apa yang muncul di feedmu.</p>
+  <div class="platform-switcher">
+    <button class="pswitch active" onclick="switchPlatform('tiktok', this)">TikTok / Instagram</button>
+    <button class="pswitch" onclick="switchPlatform('x', this)">X (Twitter)</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ======= TIKTOK / INSTAGRAM ======= -->
+  <div class="platform-section active" id="section-tiktok">
+    <div class="progress-nav" id="tnav"></div>
+
+    <!-- T1 -->
+    <div class="step-panel active" id="tp-0">
+      <div class="step-header">
+        <div class="step-label">Langkah 1 dari 5</div>
+        <div class="step-title">Koleksi Konten</div>
+        <div class="step-desc">Setiap kali kamu membuka aplikasi, algoritma mengumpulkan ribuan konten dari akun yang kamu ikuti, akun populer, dan konten viral — sebagai kandidat awal.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Pool konten kandidat (~1000+ postingan)</div>
+        <div class="pool-wrap">
+          <div class="pool-card"><div class="pool-type">Akun diikuti</div><div class="pool-name">Video kucing lucu</div></div>
+          <div class="pool-card"><div class="pool-type">Trending</div><div class="pool-name">Dance challenge</div></div>
+          <div class="pool-card"><div class="pool-type">Akun diikuti</div><div class="pool-name">Tutorial memasak</div></div>
+          <div class="pool-card"><div class="pool-type">Rekomendasi</div><div class="pool-name">Review gadget</div></div>
+          <div class="pool-card"><div class="pool-type">Iklan</div><div class="pool-name">Promo sepatu</div></div>
+          <div class="pool-card"><div class="pool-type">Trending</div><div class="pool-name">Meme terbaru</div></div>
+          <div class="pool-card"><div class="pool-type">Rekomendasi</div><div class="pool-name">Vlog perjalanan</div></div>
+          <div class="pool-card"><div class="pool-type">Akun diikuti</div><div class="pool-name">Tips karir</div></div>
+          <div class="pool-card" style="border-style:dashed;"><div class="pool-type" style="color:var(--dim)">+ ratusan lainnya...</div></div>
+        </div>
+      </div>
+      <div class="insight">Algoritma tidak hanya menampilkan konten dari akun yang kamu ikuti — ia juga mengambil konten dari akun yang belum kamu ikuti jika dianggap relevan.</div>
+      <div class="nav-row"><span></span><button class="nav-btn primary" onclick="tGoTo(1)">Lanjut →</button></div>
+    </div>
+
+    <!-- T2 -->
+    <div class="step-panel" id="tp-1">
+      <div class="step-header">
+        <div class="step-label">Langkah 2 dari 5</div>
+        <div class="step-title">Pengumpulan Sinyal</div>
+        <div class="step-desc">Algoritma membaca berbagai sinyal dari perilakumu untuk memahami konten apa yang paling relevan. Sinyal ini menjadi bahan baku penilaian.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Sinyal yang dikumpulkan algoritma</div>
+        <div class="signal-list">
+          <div class="signal-row">
+            <div class="sig-name">Durasi tonton (watch time)</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:85%;background:var(--purple)"></div></div>
+            <div class="sig-tag">sangat kuat</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Komentar & share</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:90%;background:var(--purple)"></div></div>
+            <div class="sig-tag">sangat kuat</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Like & simpan</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:75%;background:var(--green)"></div></div>
+            <div class="sig-tag">kuat</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Pencarian & topik</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:60%;background:var(--green)"></div></div>
+            <div class="sig-tag">sedang</div>
+          </div>
+          <div class="signal-row" style="border-color:rgba(242,92,84,0.3)">
+            <div class="sig-name" style="color:var(--red)">Konten di-skip / report</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:75%;background:var(--red)"></div></div>
+            <div class="sig-tag" style="color:var(--red)">penalti</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight">Durasi tonton adalah sinyal terkuat — jika kamu menonton video sampai habis atau mengulangnya, algoritma menganggap konten itu sangat relevan.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="tGoTo(0)">← Kembali</button>
+        <button class="nav-btn primary" onclick="tGoTo(2)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- T3 -->
+    <div class="step-panel" id="tp-2">
+      <div class="step-header">
+        <div class="step-label">Langkah 3 dari 5</div>
+        <div class="step-title">Penilaian & Ranking</div>
+        <div class="step-desc">Model machine learning memberikan skor pada setiap konten berdasarkan kombinasi sinyal. Skor ini menentukan urutan tampil di feedmu.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Contoh penilaian konten kandidat</div>
+        <div class="score-list">
+          <div class="score-row top">
+            <div class="score-rank">1</div>
+            <div class="score-info"><div class="score-name">Dance challenge viral</div><div class="score-meta">Kamu sering menonton konten dance sampai habis</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:92%;background:var(--purple)"></div></div>
+            <div class="score-num">9.2</div>
+          </div>
+          <div class="score-row">
+            <div class="score-rank">2</div>
+            <div class="score-info"><div class="score-name">Tutorial memasak</div><div class="score-meta">Kamu follow akun ini dan sering save resepnya</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:87%;background:var(--purple)"></div></div>
+            <div class="score-num">8.7</div>
+          </div>
+          <div class="score-row">
+            <div class="score-rank">3</div>
+            <div class="score-info"><div class="score-name">Video kucing lucu</div><div class="score-meta">Banyak temanmu menyukai video ini</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:81%;background:var(--purple)"></div></div>
+            <div class="score-num">8.1</div>
+          </div>
+          <div class="score-row" style="opacity:0.6">
+            <div class="score-rank" style="color:var(--muted);font-size:13px">Ad</div>
+            <div class="score-info"><div class="score-name">Promo sepatu (iklan)</div><div class="score-meta">Slot iklan tersendiri</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:40%;background:var(--dim)"></div></div>
+            <div class="score-num" style="font-size:11px">slot</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight">Iklan tidak bersaing langsung dengan konten organik — mereka mendapat "slot" tersendiri yang disisipkan berdasarkan aturan terpisah.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="tGoTo(1)">← Kembali</button>
+        <button class="nav-btn primary" onclick="tGoTo(3)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- T4 -->
+    <div class="step-panel" id="tp-3">
+      <div class="step-header">
+        <div class="step-label">Langkah 4 dari 5</div>
+        <div class="step-title">Feed Akhir</div>
+        <div class="step-desc">Konten dengan skor tertinggi disusun menjadi feed yang kamu lihat. Urutan ini diperbarui setiap kamu membuka aplikasi.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Feed yang ditampilkan ke kamu</div>
+        <div class="score-list" id="t-feed-list">
+          <div class="score-row top">
+            <div class="score-rank">1</div>
+            <div class="score-info"><div class="score-name">Dance challenge viral</div><div class="score-meta">Kamu sering menonton sampai habis</div></div>
+            <div><span class="badge badge-blue">skor 9.2</span></div>
+          </div>
+          <div class="score-row">
+            <div class="score-rank">2</div>
+            <div class="score-info"><div class="score-name">Tutorial memasak</div><div class="score-meta">Follow + sering save</div></div>
+            <div><span class="badge badge-blue">skor 8.7</span></div>
+          </div>
+          <div class="score-row" style="opacity:0.6">
+            <div class="score-rank" style="color:var(--muted);font-size:12px">Ad</div>
+            <div class="score-info"><div class="score-name">Promo sepatu</div><div class="score-meta">Slot iklan</div></div>
+            <div><span class="badge badge-gray">iklan</span></div>
+          </div>
+          <div class="score-row">
+            <div class="score-rank">3</div>
+            <div class="score-info"><div class="score-name">Video kucing lucu</div><div class="score-meta">Viral di lingkaran temanmu</div></div>
+            <div><span class="badge badge-blue">skor 8.1</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="insight">Feed ini 100% unik untuk kamu — orang lain akan melihat urutan yang sama sekali berbeda, meskipun membuka aplikasi di waktu yang sama.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="tGoTo(2)">← Kembali</button>
+        <button class="nav-btn primary" onclick="tGoTo(4)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- T5 -->
+    <div class="step-panel" id="tp-4">
+      <div class="step-header">
+        <div class="step-label">Langkah 5 dari 5</div>
+        <div class="step-title">Personalisasi & Filter Bubble</div>
+        <div class="step-desc">Semakin kamu berinteraksi, semakin algoritma "mengenalmu". Ini menciptakan pengalaman yang makin personal — tapi juga risiko filter bubble.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Coba lihat feed orang yang berbeda</div>
+        <div class="persona-tabs">
+          <button class="ptab active" onclick="switchPersona(0, this)">Pecinta Teknologi</button>
+          <button class="ptab" onclick="switchPersona(1, this)">Foodie</button>
+          <button class="ptab" onclick="switchPersona(2, this)">K-Pop</button>
+        </div>
+        <div class="persona-list" id="persona-list"></div>
+      </div>
+      <div class="insight">Inilah "filter bubble" — algoritma mempersempit konten yang kamu lihat karena hanya menampilkan hal yang sudah kamu sukai sebelumnya.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="tGoTo(3)">← Kembali</button>
+        <button class="nav-btn primary" onclick="switchPlatform('x', document.querySelectorAll('.pswitch')[1])">Lihat Algoritma X →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= X / TWITTER ======= -->
+  <div class="platform-section" id="section-x">
+    <div class="progress-nav" id="xnav"></div>
+
+    <!-- X1 -->
+    <div class="step-panel active" id="xp-0">
+      <div class="step-header">
+        <div class="step-label x-label">Langkah 1 dari 6</div>
+        <div class="step-title">Sumber Konten di X</div>
+        <div class="step-desc">X mengambil kandidat tweet dari dua jalur utama — akun yang kamu ikuti (In-Network) dan akun yang belum kamu ikuti (Out-of-Network).</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Dua jalur sumber konten X</div>
+        <div class="card-grid">
+          <div class="info-card card-hl">
+            <div class="card-icon">👥</div>
+            <div class="card-name">In-Network</div>
+            <div class="card-sub">Tweet dari akun yang kamu follow. Diambil via graf sosial real-time.</div>
+          </div>
+          <div class="info-card" style="border-color:rgba(62,207,142,0.3)">
+            <div class="card-icon">🌐</div>
+            <div class="card-name">Out-of-Network</div>
+            <div class="card-sub">Tweet dari akun asing yang dianggap relevan berdasarkan minat & grafmu.</div>
+          </div>
+          <div class="info-card">
+            <div class="card-icon">🔁</div>
+            <div class="card-name">Retweet & Quote</div>
+            <div class="card-sub">Konten yang di-retweet oleh orang dalam jaringanmu.</div>
+          </div>
+          <div class="info-card">
+            <div class="card-icon">💬</div>
+            <div class="card-name">Reply populer</div>
+            <div class="card-sub">Balasan dengan engagement tinggi pada tweet yang kamu lihat.</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight x-insight">X secara resmi membuka kode algoritmanya di GitHub pada 2023 — salah satu platform besar pertama yang melakukan ini.</div>
+      <div class="nav-row"><span></span><button class="nav-btn x-primary" onclick="xGoTo(1)">Lanjut →</button></div>
+    </div>
+
+    <!-- X2 -->
+    <div class="step-panel" id="xp-1">
+      <div class="step-header">
+        <div class="step-label x-label">Langkah 2 dari 6</div>
+        <div class="step-title">Pipeline Kandidat</div>
+        <div class="step-desc">Sebelum diranking, jutaan tweet disaring secara bertahap — dari 500 juta tweet per hari menjadi ~25 yang muncul di feedmu.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Penyaringan bertahap kandidat tweet</div>
+        <div class="pipe-step">
+          <div class="pipe-box">Semua tweet<span class="badge badge-gray">~500 juta/hari</span></div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box p-blue">Candidate sourcing<span class="badge badge-blue">~2000</span></div>
+        </div>
+        <div class="pipe-note">Diambil dari in-network (~50%) dan out-of-network (~50%)</div>
+        <div class="pipe-step">
+          <div class="pipe-box p-blue">~2000 tweet</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box p-green">Heavy ranker<span class="badge badge-green">~500</span></div>
+        </div>
+        <div class="pipe-note">Model ML besar memberi skor setiap tweet</div>
+        <div class="pipe-step">
+          <div class="pipe-box p-green">~500 tweet</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box p-amber">Filter & heuristics<span class="badge badge-amber">~25</span></div>
+        </div>
+        <div class="pipe-note">Hapus konten NSFW, akun di-block, dll — ini yang muncul di feedmu</div>
+      </div>
+      <div class="insight x-insight">Dari 500 juta tweet per hari, hanya ~25 tweet yang akhirnya muncul di feedmu. Penyaringan ini berlangsung dalam hitungan milidetik.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="xGoTo(0)">← Kembali</button>
+        <button class="nav-btn x-primary" onclick="xGoTo(2)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- X3 -->
+    <div class="step-panel" id="xp-2">
+      <div class="step-header">
+        <div class="step-label x-label">Langkah 3 dari 6</div>
+        <div class="step-title">Sinyal yang Dibaca Algoritma</div>
+        <div class="step-desc">Algoritma X memberi bobot berbeda pada setiap jenis interaksi. Tidak semua engagement bernilai sama — beberapa sinyal jauh lebih kuat.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Bobot sinyal engagement (berdasarkan kode resmi X)</div>
+        <div class="signal-list">
+          <div class="signal-row">
+            <div class="sig-name">Like</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:30%;background:var(--blue)"></div></div>
+            <div class="sig-tag">rendah</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Retweet</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:55%;background:var(--blue)"></div></div>
+            <div class="sig-tag">sedang</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Reply (membalas)</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:75%;background:var(--green)"></div></div>
+            <div class="sig-tag">tinggi</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Klik profil pengirim</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:85%;background:var(--green)"></div></div>
+            <div class="sig-tag">sangat tinggi</div>
+          </div>
+          <div class="signal-row">
+            <div class="sig-name">Baca tweet lama di profil</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:92%;background:var(--green)"></div></div>
+            <div class="sig-tag">tertinggi</div>
+          </div>
+          <div class="signal-row" style="border-color:rgba(242,92,84,0.3)">
+            <div class="sig-name" style="color:var(--red)">Report / block / mute</div>
+            <div class="sig-bar-bg"><div class="sig-bar" style="width:80%;background:var(--red)"></div></div>
+            <div class="sig-tag" style="color:var(--red)">penalti</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight x-insight">Sinyal terkuat adalah ketika kamu mengklik profil seseorang dan membaca tweet-tweet lamanya — ini dianggap tanda minat yang sangat kuat.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="xGoTo(1)">← Kembali</button>
+        <button class="nav-btn x-primary" onclick="xGoTo(3)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- X4 -->
+    <div class="step-panel" id="xp-3">
+      <div class="step-header">
+        <div class="step-label x-label">Langkah 4 dari 6</div>
+        <div class="step-title">Heavy Ranker — Penilaian Akhir</div>
+        <div class="step-desc">Model neural network besar ("Heavy Ranker") memberi skor pada setiap kandidat tweet. Skor ini menentukan urutan akhir di feedmu.</div>
+      </div>
+      <div class="viz-box">
+        <div class="viz-label">Contoh hasil penilaian heavy ranker</div>
+        <div class="score-list">
+          <div class="score-row top">
+            <div class="score-rank">1</div>
+            <div class="score-info"><div class="score-name">Thread viral tentang AI</div><div class="score-meta">Kamu sering engage konten tech & AI</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:94%"></div></div>
+            <div class="score-num">9.4</div>
+          </div>
+          <div class="score-row">
+            <div class="score-rank">2</div>
+            <div class="score-info"><div class="score-name">Breaking news politik</div><div class="score-meta">Trending tinggi + banyak reply</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:86%"></div></div>
+            <div class="score-num">8.6</div>
+          </div>
+          <div class="score-row">
+            <div class="score-rank">3</div>
+            <div class="score-info"><div class="score-name">Tweet humor dari akun diikuti</div><div class="score-meta">Akunnya sering kamu like & retweet</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:79%"></div></div>
+            <div class="score-num">7.9</div>
+          </div>
+          <div class="score-row" style="opacity:0.6">
+            <div class="score-rank" style="color:var(--muted);font-size:12px">Ad</div>
+            <div class="score-info"><div class="score-name">Promosi bisnis (iklan)</div><div class="score-meta">Slot iklan tersendiri</div></div>
+            <div class="score-bar-bg"><div class="score-bar" style="width:40%;background:var(--dim)"></div></div>
+            <div class="score-num" style="font-size:11px">slot</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight x-insight">X menggunakan model dengan 48 juta parameter untuk heavy ranker-nya, dilatih dari miliaran data interaksi pengguna secara real-time.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="xGoTo(2)">← Kembali</button>
+        <button class="nav-btn x-primary" onclick="xGoTo(4)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- X5 -->
+    <div class="step-panel" id="xp-4">
+      <div class="step-header">
+        <div class="step-label x-label">Langkah 5 dari 6</div>
+        <div class="step-title">For You vs Following</div>
+        <div class="step-desc">X memiliki dua tab utama — "For You" yang diatur algoritma, dan "Following" yang kronologis. Keduanya menghasilkan feed yang sangat berbeda.</div>
+      </div>
+      <div class="viz-box">
+        <div class="tab-row">
+          <button class="ftab x-tab active" onclick="switchXTab(0, this)">For You (Algoritmik)</button>
+          <button class="ftab" onclick="switchXTab(1, this)">Following (Kronologis)</button>
+        </div>
+        <div class="tweet-list" id="x-tweet-list"></div>
+      </div>
+      <div class="insight x-insight">Tab "For You" bisa menampilkan tweet dari akun yang tidak kamu follow — karena algoritma aktif mencari konten relevan dari seluruh platform.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="xGoTo(3)">← Kembali</button>
+        <button class="nav-btn x-primary" onclick="xGoTo(5)">Lanjut →</button>
+      </div>
+    </div>
+
+    <!-- X6 -->
+    <div class="step-panel" id="xp-5">
+      <div class="step-header">
+        <div class="step-label x-label">Langkah 6 dari 6</div>
+        <div class="step-title">Algoritma Terbuka & Dampaknya</div>
+        <div class="step-desc">X adalah platform pertama yang membuka kode algoritma feednya secara publik di GitHub. Ini berdampak positif maupun negatif.</div>
+      </div>
+      <div class="viz-box">
+        <div class="open-grid">
+          <div class="open-card">
+            <span class="open-badge ob-pos">Positif</span>
+            <div class="open-title">Transparansi penuh</div>
+            <div class="open-desc">Siapa pun bisa mengaudit cara kerja algoritma — tidak ada kotak hitam.</div>
+          </div>
+          <div class="open-card">
+            <span class="open-badge ob-pos">Positif</span>
+            <div class="open-title">Kreator bisa optimasi</div>
+            <div class="open-desc">Pembuat konten tahu sinyal mana yang paling penting untuk jangkauan lebih luas.</div>
+          </div>
+          <div class="open-card">
+            <span class="open-badge ob-neg">Negatif</span>
+            <div class="open-title">Mudah dimanipulasi</div>
+            <div class="open-desc">Aktor jahat bisa mempelajari celah untuk menyebarkan konten berbahaya.</div>
+          </div>
+          <div class="open-card">
+            <span class="open-badge ob-neg">Negatif</span>
+            <div class="open-title">Konten provokatif viral</div>
+            <div class="open-desc">Reply dan debat mendapat bobot tinggi — konten kontroversial mendapat distribusi lebih luas.</div>
+          </div>
+          <div class="open-card">
+            <span class="open-badge ob-neu">Catatan</span>
+            <div class="open-title">X Premium diuntungkan</div>
+            <div class="open-desc">Tweet dari akun berbayar mendapat prioritas lebih tinggi dalam algoritma — 4× bobot reply.</div>
+          </div>
+          <div class="open-card">
+            <span class="open-badge ob-neu">Catatan</span>
+            <div class="open-title">Berubah terus</div>
+            <div class="open-desc">Kode yang dipublikasikan bisa sudah berbeda dari yang dijalankan saat ini.</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight x-insight">Fakta: akun X Premium mendapat bobot reply 4× lebih tinggi dibanding akun biasa — ini tertulis eksplisit di kode sumber yang dipublikasikan.</div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="xGoTo(4)">← Kembali</button>
+        <button class="nav-btn" onclick="switchPlatform('tiktok', document.querySelectorAll('.pswitch')[0])">← Lihat TikTok/IG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Dibuat sebagai materi edukasi · Konten berdasarkan informasi publik tentang cara kerja algoritma media sosial
+</div>
+
+<script>
+  let tCurrent = 0, xCurrent = 0;
+  const tTotal = 5, xTotal = 6;
+
+  const tLabels = ['Koleksi Konten','Sinyal','Ranking','Feed Akhir','Personalisasi'];
+  const xLabels = ['Sumber','Pipeline','Sinyal','Heavy Ranker','For You vs Following','Algoritma Terbuka'];
+
+  function buildNav(id, total, labels, current, fn) {
+    const el = document.getElementById(id);
+    el.innerHTML = labels.map((l, i) =>
+      `<button class="pnav-btn${i === current ? ' active' : i < current ? ' done' : ''}" onclick="${fn}(${i})">${i+1}. ${l}</button>`
+    ).join('');
+  }
+
+  function tGoTo(n) {
+    document.getElementById('tp-' + tCurrent).classList.remove('active');
+    tCurrent = n;
+    document.getElementById('tp-' + tCurrent).classList.add('active');
+    buildNav('tnav', tTotal, tLabels, tCurrent, 'tGoTo');
+    if (tCurrent === 4) renderPersona(0);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function xGoTo(n) {
+    document.getElementById('xp-' + xCurrent).classList.remove('active');
+    xCurrent = n;
+    document.getElementById('xp-' + xCurrent).classList.add('active');
+    buildNav('xnav', xTotal, xLabels, xCurrent, 'xGoTo');
+    if (xCurrent === 4) renderXTweets(0);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function switchPlatform(p, btn) {
+    document.querySelectorAll('.pswitch').forEach(b => b.classList.remove('active','x-active'));
+    btn.classList.add('active');
+    if (p === 'x') btn.classList.add('x-active');
+    document.querySelectorAll('.platform-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + p).classList.add('active');
+    if (p === 'tiktok') buildNav('tnav', tTotal, tLabels, tCurrent, 'tGoTo');
+    if (p === 'x') buildNav('xnav', xTotal, xLabels, xCurrent, 'xGoTo');
+  }
+
+  const personas = [
+    [
+      {e:'📱',t:'Review iPhone terbaru',w:'Sering nonton unboxing & review gadget'},
+      {e:'🤖',t:'Tutorial AI terbaru',w:'Banyak interaksi dengan konten tech'},
+      {e:'💻',t:'Tips coding Python',w:'Mencari topik programming minggu lalu'},
+      {e:'🎮',t:'Game baru 2025',w:'Teman dekatmu suka konten gaming'},
+    ],
+    [
+      {e:'🍜',t:'Resep mie ayam homemade',w:'Sering save resep masakan'},
+      {e:'☕',t:'Cafe aesthetic Jakarta',w:'Sering mencari rekomendasi kafe'},
+      {e:'🍣',t:'Review restoran sushi',w:'Kamu sering rewatch video kuliner'},
+      {e:'🧁',t:'Tutorial baking kue',w:'Banyak like di konten pastry'},
+    ],
+    [
+      {e:'🎤',t:'Konser BTS world tour',w:'Sering nonton klip dan live performance'},
+      {e:'💃',t:'Dance cover TWICE',w:'Mengikuti banyak akun dance cover'},
+      {e:'🎵',t:'Album baru aespa',w:'Kamu putar lagu ini berkali-kali'},
+      {e:'📸',t:'Foto fansite idol',w:'Sering save foto high-quality idol'},
+    ],
+  ];
+
+  function switchPersona(idx, btn) {
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderPersona(idx);
+  }
+
+  function renderPersona(idx) {
+    document.getElementById('persona-list').innerHTML = personas[idx].map(p =>
+      `<div class="persona-card">
+        <div class="persona-emoji">${p.e}</div>
+        <div><div class="persona-title">${p.t}</div><div class="persona-why">${p.w}</div></div>
+      </div>`
+    ).join('');
+  }
+
+  const forYouTweets = [
+    {h:'@elonmusk · viral', t:'The algorithm is now open source. Anyone can see exactly why they see what they see.', s:'42K retweet · 180K like', tag:'Out-of-network'},
+    {h:'@techInsider · trending', t:'Thread: Cara kerja AI generatif dalam 5 menit 🧵', s:'8.2K retweet · 55K like', tag:'Rekomendasi'},
+    {h:'@followedAccount · 2j lalu', t:'Baru landing di Jakarta, excited banget! 🇮🇩', s:'120 retweet · 3.4K like', tag:'Following'},
+    {h:'@XPromo · iklan', t:'Coba X Premium — reply-mu tampil lebih dulu di feed orang lain.', s:'Sponsored', tag:'Iklan'},
+  ];
+  const followingTweets = [
+    {h:'@followedAccount · 5 menit lalu', t:'Good morning! Hari ini bahas soal produktivitas kerja remote 🧵', s:'42 retweet · 910 like', tag:'Following'},
+    {h:'@anotherFollow · 18 menit lalu', t:'Habis baca buku "Atomic Habits" — rekomendasinya 10/10', s:'87 retweet · 2.1K like', tag:'Following'},
+    {h:'@techBuddy · 1j lalu', t:'Siapa yang pakai Neovim di sini? Tips setup yang bersih dong', s:'210 retweet · 4.8K like', tag:'Following'},
+    {h:'@newsAccount · 2j lalu', t:'Breaking: Konferensi AI internasional dibuka hari ini di Geneva', s:'1.2K retweet · 9.3K like', tag:'Following'},
+  ];
+
+  function switchXTab(idx, btn) {
+    document.querySelectorAll('#xp-4 .ftab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderXTweets(idx);
+  }
+
+  function renderXTweets(idx) {
+    const list = idx === 0 ? forYouTweets : followingTweets;
+    const el = document.getElementById('x-tweet-list');
+    el.innerHTML = list.map(t =>
+      `<div class="tweet-card">
+        <div class="tweet-top">
+          <div class="tweet-handle">${t.h}</div>
+          <span class="tweet-tag-pill">${t.tag}</span>
+        </div>
+        <div class="tweet-text">${t.t}</div>
+        <div class="tweet-stats">${t.s}</div>
+      </div>`
+    ).join('');
+    setTimeout(() => {
+      document.querySelectorAll('#x-tweet-list .tweet-card').forEach((c, i) => {
+        setTimeout(() => c.classList.add('shown'), i * 100);
+      });
+    }, 30);
+  }
+
+  // Init
+  buildNav('tnav', tTotal, tLabels, 0, 'tGoTo');
+  buildNav('xnav', xTotal, xLabels, 0, 'xGoTo');
+  renderPersona(0);
+</script>
+</body>
+</html>
